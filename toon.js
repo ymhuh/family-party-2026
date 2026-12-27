@@ -5,7 +5,7 @@ const st=(w=6)=>`stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" str
 const box=(x,y,w,h,f,r=0,s=6)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${s?st(s):''}/>`;
 const wide=(y,h,f)=>`<rect x="-3000" y="${y}" width="7600" height="${h}" fill="${f}"/>`;
 const label=(x,y,s,t,f=INK,a='middle')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="${a}" fill="${f}">${t}</text>`;
-const head=k=>HEADS[k]?k:({dad:'dad96',mom:'mom96',by:'mom96',by06:'mom96',ym06:'ym',aunt:'mom96'})[k];
+const head=k=>HEADS[k]?k:({dad:'dad96',mom:'mom96',by:'mom96',by06:'mom96',ym06:'ym',aunt:'mom96',by01:'by06',by03:'by06',by15:'by',ym01:'ym06',ym04:'ym06',ym18:'ym',mom01:'mom96',dad01:'dad96'})[k];
 
 /* ---------- 사람 ---------- */
 const DECO={
@@ -15,18 +15,22 @@ const DECO={
  knit:()=>`<path d="M-42-150l12-13 12 13 12-13 12 13 12-13 12 13 12-13" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>`,
  stripe:()=>`<path d="M-42-170H42M-44-146H44M-45-122H45" stroke="#fff" stroke-width="9"/>`,
  dress:c=>`<path d="M-44-112H44L68-44Q0-28-68-44Z" fill="${c.top}" ${st()}/><path d="M-20-206q20 20 40 0" fill="${SKIN}" ${st(5)}/>${[-28,4,32,-8].map((x,i)=>`<circle cx="${x}" cy="${-165+i*31}" r="6" fill="#fff"/>`).join('')}`,
+ bib:()=>`<path d="M-30-204Q0-176 30-204L34-172Q0-128-34-172Z" fill="#fff" ${st(5)}/><circle cx="0" cy="-166" r="8" fill="#ff8fa8"/>`,
+ tank:()=>`<path d="M-24-208Q0-168 24-208" fill="${SKIN}" ${st(5)}/><circle cx="-12" cy="-134" r="13" fill="#fff" ${st(4)}/><circle cx="14" cy="-126" r="10" fill="#fff" ${st(4)}/>`,
+ parka:()=>`<path d="M-52-200Q-30-226 0-204Q30-226 52-200Q34-170 0-184Q-34-170-52-200Z" fill="#b89a78" ${st(5)}/><path d="M0-184V-90M-34-128h18M16-128h18" ${st(4)}/>`,
  apron:()=>`<path d="M-28-186H28V-150H40L46-60Q0-46-46-60L-40-150H-28Z" fill="#fff" ${st(5)}/><path d="M-18-112H18V-86H-18Z" fill="#ffb3c0" ${st(4)}/>`};
 const limb=(n,col,w)=>`<path class="${n}" fill="none" stroke="${INK}" stroke-width="${w+11}" stroke-linecap="round" stroke-linejoin="round"/><path class="${n}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 function person(c){
  const k=head(c.head),h=HEADS[k],hs=HEADH/h.h*(c.hs||1),e=document.createElementNS('http://www.w3.org/2000/svg','g'),lids=h.eyes.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${h.er}" fill="${SKIN}" stroke="${INK}" stroke-width="6"/><path d="M${x-h.er*.8} ${y+6}q${h.er*.8} ${h.er*.5} ${h.er*1.6} 0" fill="none" ${st(8)}/>`).join('');
  const shoe=`<path d="M-17 4v-12q3-15 17-14q20 1 27 26z" fill="${c.shoe||'#fff'}" ${st(5)}/>`,spoon=`<g class="sp" display="none"><path d="M0 0L${-34} ${46}" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M0 0L${-34} ${46}" stroke="#d9dde3" stroke-width="6" stroke-linecap="round"/><ellipse cx="-39" cy="54" rx="13" ry="17" fill="#d9dde3" ${st(4)}/><circle class="bite" cx="-39" cy="50" r="12" fill="#e2572b" ${st(4)}/></g>`;
- e.innerHTML=`<g ${c.noleg?'display="none"':''}>${limb('lL',c.leg,24)}${limb('lR',c.leg,24)}<g class="fL">${shoe}</g><g class="fR">${shoe}</g></g><g class="up">${limb('aL',c.sleeve||c.top,20)}<path d="M-38-206Q0-216 38-206L48-94Q0-82-48-94Z" fill="${c.top}" ${st()}/>${(DECO[c.kind]||DECO.tee)(c)}<g class="hd"><g transform="scale(${hs}) translate(${-h.cx} ${-h.chin+20})"><image class="m0" href="h/${k}.webp" width="${h.w}" height="${h.h}"/><image class="m1" href="h/${k}_o.webp" width="${h.w}" height="${h.h}"/><g class="lid">${lids}</g><g class="puff"><circle cx="${h.cx-82}" cy="${h.chin-95}" r="38" fill="${SKIN}" ${st(7)}/><circle cx="${h.cx+82}" cy="${h.chin-95}" r="38" fill="${SKIN}" ${st(7)}/></g></g></g>${limb('aR',c.sleeve||c.top,20)}<g class="hL">${spoon}<circle r="15" fill="${SKIN}" ${st(5)}/></g><g class="hR">${spoon}<circle r="15" fill="${SKIN}" ${st(5)}/></g></g>`;
+ const sitting=c.baby?[-1,1].map(d=>`<path d="M${d*22} -104Q${d*44} -112 ${d*66} -96" fill="none" stroke="${INK}" stroke-width="41" stroke-linecap="round"/><path d="M${d*22} -104Q${d*44} -112 ${d*66} -96" fill="none" stroke="${c.leg}" stroke-width="30" stroke-linecap="round"/><ellipse cx="${d*76}" cy="-100" rx="17" ry="22" fill="${c.shoe}" ${st(5)}/>`).join(''):'';
+ e.innerHTML=`<g ${c.noleg||c.baby?'display="none"':''}>${limb('lL',c.leg,24)}${limb('lR',c.leg,24)}<g class="fL">${shoe}</g><g class="fR">${shoe}</g></g><g class="up">${limb('aL',c.sleeve||c.top,20)}<path d="M-38-206Q0-216 38-206L48-94Q0-82-48-94Z" fill="${c.top}" ${st()}/>${(DECO[c.kind]||DECO.tee)(c)}${sitting}<g class="hd"><g transform="scale(${hs}) translate(${-h.cx} ${-h.chin+20})"><image class="m0" href="h/${k}.webp" width="${h.w}" height="${h.h}"/><image class="m1" href="h/${k}_o.webp" width="${h.w}" height="${h.h}"/><g class="lid">${lids}</g><g class="puff"><circle cx="${h.cx-82}" cy="${h.chin-95}" r="38" fill="${SKIN}" ${st(7)}/><circle cx="${h.cx+82}" cy="${h.chin-95}" r="38" fill="${SKIN}" ${st(7)}/></g></g></g>${limb('aR',c.sleeve||c.top,20)}<g class="hL">${spoon}<circle r="15" fill="${SKIN}" ${st(5)}/></g><g class="hR">${spoon}<circle r="15" fill="${SKIN}" ${st(5)}/></g></g>`;
  const q=s=>e.querySelector(s),qa=s=>e.querySelectorAll(s),el={up:q('.up'),hd:q('.hd'),m0:q('.m0'),m1:q('.m1'),lid:q('.lid'),puff:q('.puff'),fL:q('.fL'),fR:q('.fR'),hL:q('.hL'),hR:q('.hR'),lL:qa('.lL'),lR:qa('.lR'),aL:qa('.aL'),aR:qa('.aR'),spL:q('.hL .sp'),spR:q('.hR .sp'),btL:q('.hL .bite'),btR:q('.hR .bite')};
  const show=(x,v)=>v?x.removeAttribute('display'):x.setAttribute('display','none');
- return{c,g:e,top:(HEADH*(c.hs||1)+195),set(p){
+ return{c,g:e,top:(HEADH*(c.hs||1)+195-(c.baby?78:0)),set(p){
   show(e,!p.hide);if(p.hide)return;
   e.setAttribute('transform',`translate(${N(p.x)} ${N(p.y)}) scale(${(p.s*p.flip*(2-p.sq)).toFixed(3)} ${(p.s*p.sq).toFixed(3)}) rotate(${N(p.lean)})`);
-  const up=p.sit*40;el.up.setAttribute('transform',`translate(0 ${N(up)})`);
+  const up=c.baby?78:p.sit*40;el.up.setAttribute('transform',`translate(0 ${N(up)})`);
   for(const[n,f,d,ph]of[['lL','fL',-1,0],['lR','fR',1,Math.PI]]){const w=p.walk,sw=Math.sin(p.ph+ph),hx=d*20,hy=-98+up,fx=d*(22+p.sit*12)+sw*40*w+(p.legs||0)*d*26,fy=-14-Math.max(0,Math.cos(p.ph+ph))*24*w-(p.legs||0)*20,cx=(hx+fx)/2+d*(6+p.sit*26),cy=(hy+fy)/2-p.sit*18;el[n].forEach(x=>x.setAttribute('d',`M${N(hx)} ${N(hy)}Q${N(cx)} ${N(cy)} ${N(fx)} ${N(fy)}`));el[f].setAttribute('transform',`translate(${N(fx)} ${N(fy+10)}) scale(${w>.2?1:d} 1)`)}
   for(const[n,hn,d,a,tg]of[['aL','hL',-1,p.aL,p.hL],['aR','hR',1,p.aR,p.hR]]){const sx=d*36,sy=-188,r=a*Math.PI/180,L=98+54*clamp((Math.abs(a)-85)/45),hx=tg?tg[0]:sx+d*Math.sin(r)*L,hy=tg?tg[1]-up:sy+Math.cos(r)*L,b=tg?26:18,mx=(sx+hx)/2+d*b*Math.abs(Math.cos(r)),my=(sy+hy)/2+b*.6;el[n].forEach(x=>x.setAttribute('d',`M${sx} ${sy}Q${N(mx)} ${N(my)} ${N(hx)} ${N(hy)}`));el[hn].setAttribute('transform',`translate(${N(hx)} ${N(hy)}) rotate(${N(tg&&tg[2]||0)})`)}
   show(el.spL,p.spL);show(el.spR,p.spR);show(el.btL,p.spL>1);show(el.btR,p.spR>1);
@@ -51,6 +55,10 @@ const CAST={
  dad:{head:'dad',top:'#7fb2e5',leg:'#4b4a57',shoe:'#4b3a35',kind:'shirt'},mom:{head:'mom',top:'#6d8b4e',leg:'#2f2c3a',shoe:'#fff',kind:'knit',s:.95},
  ym:{head:'ym',top:'#26232c',leg:'#8b93a6',shoe:'#fff',kind:'tee',s:1.04},by:{head:'by',top:'#fff',sleeve:'#fff',leg:'#4b5a86',shoe:'#e5484d',kind:'tee',s:.95},
  ym06:{head:'ym06',top:'#5fa8a0',leg:'#4b5a86',shoe:'#fff',kind:'stripe',s:.76,hs:1.14},by06:{head:'by06',top:'#e85a9b',leg:'#fff',shoe:'#e5484d',kind:'dress',s:.62,hs:1.28},
+ // 나이대별: 아기(앉음) → 꼬마 → 초등(ym06, by06) → 중고등 → 지금
+ by01:{head:'by01',top:'#2fa39b',leg:SKIN,shoe:SKIN,sleeve:SKIN,kind:'bib',s:.42,hs:1.95,baby:1},by03:{head:'by03',top:'#f6a5c0',leg:'#8c7bd1',shoe:'#fff',kind:'stripe',s:.52,hs:1.5},by15:{head:'by15',top:'#2f4a86',leg:'#26232c',shoe:'#fff',kind:'parka',s:.9,hs:1.04},
+ ym01:{head:'ym01',top:'#3f6fc4',leg:SKIN,shoe:SKIN,sleeve:'#f7b8cf',kind:'bib',s:.44,hs:1.75,baby:1},ym04:{head:'ym04',top:'#8fd0ee',sleeve:SKIN,leg:'#e5484d',shoe:'#fff',kind:'tank',s:.6,hs:1.36},ym18:{head:'ym18',top:'#34313d',leg:'#6b7280',shoe:'#fff',kind:'parka',s:1},
+ mom01:{head:'mom01',top:'#fff4f6',leg:'#fff4f6',shoe:'#ffb3c0',kind:'bib',s:.42,hs:1.75,baby:1},dad01:{head:'dad01',top:'#ffe9c2',leg:'#ffe9c2',shoe:'#8a5a3b',kind:'bib',s:.44,hs:1.75,baby:1},
  aunt:{head:'aunt',top:'#a06cc4',leg:'#4b4a57',shoe:'#e5484d',kind:'apron',s:.96}};
 const A=(id,x,y,o={})=>({id,...CAST[id],x,y,...o});
 
