@@ -19,8 +19,18 @@ function fit(W,H,ar,gap,cap){let best=null;const n=ar.length;for(let m=0;m<1<<(n
 function lay(box,items){const W=box.clientWidth,H=box.clientHeight,gap=Math.max(12,Math.min(W,H)*.03),cap=items.some(i=>i.c)?Math.max(30,innerHeight*.055):0,pad=Math.max(5,Math.min(W,H)*.011);if(W<50||H<50)return;const b=fit(W-pad*2,H-pad*2,items.map(i=>i.ar),gap+pad*2,cap+pad*2);
  if(b.cols){let x=(W-b.ws.reduce((a,w)=>a+w+pad*2,0)-gap*(b.cols.length-1))/2;b.cols.forEach((c,ci)=>{const w=b.ws[ci],h=c.reduce((a,i)=>a+w/items[i].ar+cap+pad*2,0)+gap*(c.length-1);let y=(H-h)/2;for(const i of c){const q=items[i];Object.assign(q.e.style,{left:x+'px',top:y+'px',width:w+pad*2+'px'});Object.assign(q.i.style,{height:w/q.ar+pad*2+'px',borderWidth:pad+'px'});y+=w/q.ar+cap+pad*2+gap}x+=w+pad*2+gap});return}
  let y=(H-b.hs.reduce((a,h)=>a+h+cap+pad*2,0)-gap*(b.rows.length-1))/2;b.rows.forEach((r,ri)=>{const h=b.hs[ri],w=r.reduce((a,i)=>a+items[i].ar*h+pad*2,0)+gap*(r.length-1);let x=(W-w)/2;for(const i of r){const q=items[i],pw=q.ar*h+pad*2;Object.assign(q.e.style,{left:x+'px',top:y+'px',width:pw+'px'});Object.assign(q.i.style,{height:h+pad*2+'px',borderWidth:pad+'px'});x+=pw+gap}y+=h+cap+pad*2+gap})}
-const vid=k=>{const v=E('video');Object.assign(v,{src:`p/${k}.mp4`,playsInline:true,loop:true,preload:'auto'});v.setAttribute('playsinline','');const go=()=>v.play();v.muted=mute;setTimeout(()=>{if(v.paused&&v.isConnected){v.muted=true;go()?.catch(()=>{})}},900);go()?.catch(()=>{});return v};
-const photo=(k,c,n)=>{const e=E('figure','ph'),i=k.startsWith('v_')?vid(k):img(k);e.append(i);if(c)e.append(E('figcaption','',c));e.style.setProperty('--d',n*.16+'s');e.style.setProperty('--r',[-1.1,.8,-.6,1.2][n%4]+'deg');return{e,i,c,ar:SIZE[k][0]/SIZE[k][1]}};
+const vid=k=>{const v=E('video');Object.assign(v,{src:`p/${k}.mp4`,playsInline:true,loop:true,preload:'auto'});v.setAttribute('playsinline','');const go=()=>v.play();v.muted=mute;setTimeout(()=>{if(v.paused&&v.isConnected&&!v.touched){v.muted=true;go()?.catch(()=>{})}},900);go()?.catch(()=>{});return v};
+/* 동영상 재생 바: 멈춤/재생, 끌어서 이동, 시간, 소리. 바를 누를 때는 슬라이드가 넘어가지 않음 */
+const mmss=t=>Math.floor((t||0)/60)+':'+String(Math.floor((t||0)%60)).padStart(2,'0');
+const vbar=(v,snd)=>{const b=E('div','vb'),p=E('button','vp'),t=E('div','vt'),f=E('i'),m=E('span','vm'),q=E('button','vq');t.append(f);b.append(p,t,m);if(snd)b.append(q);let drag=0;
+ const ui=()=>{const d=v.duration||0;p.textContent=v.paused?'▶\uFE0E':'❚❚';p.setAttribute('aria-label',v.paused?'재생':'멈춤');q.textContent=v.muted?'소리 켜기':'소리 끄기';f.style.width=(d?v.currentTime/d*100:0)+'%';m.textContent=mmss(v.currentTime)+' / '+mmss(d)};
+ const seek=e=>{const r=t.getBoundingClientRect();if(v.duration){v.currentTime=Math.max(0,Math.min(.999,(e.clientX-r.left)/r.width))*v.duration;ui()}};
+ for(const k of['touchstart','touchend','click'])b.addEventListener(k,e=>e.stopPropagation(),{passive:true});
+ const press=(el,fn)=>el.addEventListener('pointerup',e=>{v.touched=1;fn();ui()});
+ press(p,()=>v.paused?v.play()?.catch(()=>{}):v.pause());press(q,()=>{v.muted=!v.muted});
+ t.addEventListener('pointerdown',e=>{drag=1;t.setPointerCapture(e.pointerId);seek(e)});t.addEventListener('pointermove',e=>drag&&seek(e));for(const k of['pointerup','pointercancel'])t.addEventListener(k,()=>drag=0);
+ for(const k of['play','pause','timeupdate','loadedmetadata','volumechange'])v.addEventListener(k,ui);ui();return b};
+const photo=(k,c,n)=>{const e=E('figure','ph'),i=k.startsWith('v_')?vid(k):img(k);e.append(i);if(i.play)e.append(vbar(i,k!='v_4cut'));if(c)e.append(E('figcaption','',c));e.style.setProperty('--d',n*.16+'s');e.style.setProperty('--r',[-1.1,.8,-.6,1.2][n%4]+'deg');return{e,i,c,ar:SIZE[k][0]/SIZE[k][1]}};
 const ros=new Set,watch=(box,f)=>{const r=new ResizeObserver(f);r.observe(box);ros.add(r)};
 const photos=(box,list)=>{const it=list.map(([k,c],n)=>photo(k,c,n));it.forEach(q=>box.append(q.e));watch(box,()=>lay(box,it))};
 const top_=(o)=>{const h=E('header');h.append(E('h2','',o.h));if(o.s)h.append(E('p','',o.s));return h};
