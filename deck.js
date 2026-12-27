@@ -40,8 +40,11 @@ const K={
 function show(i,fromHash){i=Math.max(0,Math.min(S.length-1,i));toon?.stop();toon=null;for(const r of ros)r.disconnect();ros.clear();at=i;step=0;const o=S[i],e=E('section',`s ${o.t} c${o.c||0}`);const old=[...deck.children];deck.append(e);steps=K[o.t](e,o)||1;old.forEach(x=>{x.classList.add('out');x.querySelectorAll('video').forEach(v=>v.pause());setTimeout(()=>x.remove(),350)});requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add('in')));toon?.play();bar.style.width=(i+1)/S.length*100+'%';if(!fromHash)try{history.replaceState(null,'','#s'+i)}catch{}
  for(const n of[1,2,3]){const q=S[i+n];if(q)[].concat(q.p||[]).flat().forEach(k=>{if(SIZE[k]&&!k.startsWith('v_'))img(k)})}}
 const go=d=>{const n=Date.now();if(n-busy<350)return;busy=n;wake();if(d>0&&step<steps-1){step++;deck.lastChild.classList.add('step'+step);sound('ding');return}const i=at+d;if(i>=0&&i<S.length)show(i)};
-let sx=0,sy=0,sw=0;addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});addEventListener('touchend',e=>{const q=e.changedTouches[0],dx=q.clientX-sx,dy=q.clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy)){sw=Date.now();go(dx<0?1:-1)}},{passive:true});
-addEventListener('click',e=>{if(Date.now()-sw<500)return;go(at&&e.clientX<innerWidth*.25?-1:1)});
+// 아이폰 Safari는 click을 보내지 않을 때가 있어서 손가락을 떼는 순간(touchend)에 직접 넘김
+let sx=0,sy=0,downAt=0,sw=0,many=0;const tap=x=>go(at&&x<innerWidth*.25?-1:1);
+deck.addEventListener('touchstart',e=>{if(e.touches.length>1){many=1;return}many=0;sx=e.touches[0].clientX;sy=e.touches[0].clientY;downAt=Date.now()},{passive:true});
+deck.addEventListener('touchend',e=>{if(many||e.touches.length)return;const q=e.changedTouches[0],dx=q.clientX-sx,dy=q.clientY-sy;sw=Date.now();if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))go(dx<0?1:-1);else if(Math.hypot(dx,dy)<20&&sw-downAt<900)tap(q.clientX);if(e.cancelable)e.preventDefault()},{passive:false});
+deck.addEventListener('click',e=>{if(Date.now()-sw>700)tap(e.clientX)});
 addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(1)}else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(-1)}else if(/^[fㄹ]$/i.test(e.key))(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch(()=>{});else if(/^[mㅡ]$/i.test(e.key)){mute=!mute;document.querySelectorAll('video').forEach(v=>v.muted=mute)}});
 addEventListener('hashchange',()=>{const n=+location.hash.slice(2);if(location.hash[1]=='s'&&n!=at)show(n,1)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){toon&&(toon.playing=false)}else if(toon&&toon.t<toon.end-.02)toon.play()});
