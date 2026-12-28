@@ -268,7 +268,7 @@ SC.vac1={bg:`${living}<g transform="translate(250 640)">${box(-120,-460,240,460,
   svg.querySelector('#v1').setAttribute('display',s.hide?'none':'inline');svg.querySelector('#v1').setAttribute('transform',`translate(${N(s.x+190)} 800) ${t>T.suck.a&&t<T.wow.b?`rotate(${N(Math.sin(t*40)*1.5)})`:''}`);svg.querySelectorAll('.tw').forEach((e,i)=>e.setAttribute('opacity',Math.sin(t*6+i*2)>0?1:0));if(!s.hide&&k>=1)s.hR=[86,-150,0];
   const on=t>T.suck.a&&t<T.wow.b;svg.querySelector('#du').setAttribute('display',on?'inline':'none');if(on)svg.querySelectorAll('#du circle').forEach((e,i)=>{const c=(t*1.1+i/14)%1,e2=c*c;e.setAttribute('transform',`translate(${N(mix(1010+(i*83)%430,980,e2))} ${N(mix(560+(i*61)%230,798,e2)+Math.sin(t*9+i)*8*(1-c))}) scale(${N((1-c*.6)*10)/10})`)});
   if(t>T.wow.a&&t<T.wow.b){m.hL=[-52,-226,0];m.hR=[52,-226,0]}if(t>T.buy.a){m.aL=m.aR=145+Math.sin(t*16)*12;m.y-=Math.abs(Math.sin(t*8))*22;s.hL=[-60,-250,0]}}};
-SC.vac2={bg:living,front:`${vac('v2')}<g id="tag"><path d="M0-96V-60" ${st(5)}/>${box(-150,-62,300,104,'#fff',8,7)}${label(0,9,46,'₩?,???,???','#e5484d')}</g>`,who:[A('momT',470,812),A('dadT',1120,816)],lines:[
+SC.vac2={bg:living,front:`${vac('v2')}<g id="tag"><path d="M0-96V-60" ${st(5)}/>${box(-150,-62,300,104,'#fff',8,7)}${label(0,8,45,'1,500,000원','#e5484d')}</g>`,who:[A('momT',470,812),A('dadT',1120,816)],lines:[
  {w:'momT',s:['여보!','나 청소기 샀어!'],g:.9,cap:'그날 저녁',m:'hi'},
  {w:'dadT',s:['오, 잘했네.','얼마 줬어?'],g:.3,cam:[960,480,1160]},
  {w:'momT',s:['그게… 좀…'],g:.5,cam:[660,480,1100],m:'um'},
