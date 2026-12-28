@@ -14,6 +14,8 @@ const bgm={load(k){if(!bgWarm.has(k)){const a=new Audio;a.preload='auto';a.src=b
  halt(){bgOn=0;clearInterval(bgFade);if(bg.paused)return;let v=1;bgFade=setInterval(()=>{v-=.2;if(v<=0){clearInterval(bgFade);bg.pause()}else bg.volume=v},40)},
  poke(){if(bgOn&&bg.paused&&!bg.ended&&toon?.playing){bg.currentTime=toon.t;bg.play()?.catch(()=>{})}},
  clock(t,d){if(!bgOn||bg.paused||bg.seeking||bg.readyState<3)return d;const e=bg.currentTime-t-d;if(e>.4)return d+e;if(e<-.4){const n=performance.now();if(n-bgSeek>2000){bgSeek=n;bg.currentTime=t+d}return d}return d+clamp(e*.12,-d*.6,d)}};
+// 음악 파일을 못 읽으면 잠시 뒤 다시 불러와서 이어 틂 (한 만화에 세 번까지)
+let bgTry=0,bgKey='';bg.onerror=()=>{const k=bg.dataset.k;if(!k)return;if(k!=bgKey){bgKey=k;bgTry=0}if(bgTry++<3)setTimeout(()=>{if(bg.dataset.k!=k||!bg.error)return;bg.src=bgSrc(k)+'&r='+bgTry;if(bgOn&&toon){bg.currentTime=toon.t;bg.play()?.catch(()=>{})}},400*bgTry);else delete bg.dataset.k};
 const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const img=k=>{const i=new Image;i.src=`p/${k}.jpg`;i.alt='';i.decoding='async';return i};
 const HK=k=>head(k),face=(k,cls='')=>{const h=HEADS[HK(k)],e=E('span','face '+cls);e.style.aspectRatio=`${h.w}/${h.h}`;for(const s of['','_o']){const i=new Image;i.src=`h/${HK(k)}${s}.webp`;i.alt='';if(s)i.className='o';e.append(i)}return e};
