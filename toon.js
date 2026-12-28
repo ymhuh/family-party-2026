@@ -27,7 +27,7 @@ function person(c){
  e.innerHTML=`<g ${c.noleg||c.baby?'display="none"':''}>${limb('lL',c.leg,24)}${limb('lR',c.leg,24)}<g class="fL">${shoe}</g><g class="fR">${shoe}</g></g><g class="up">${limb('aL',c.sleeve||c.top,20)}<path d="M-38-206Q0-216 38-206L48-94Q0-82-48-94Z" fill="${c.top}" ${st()}/>${(DECO[c.kind]||DECO.tee)(c)}${sitting}<g class="hd"><g transform="scale(${hs}) translate(${-h.cx} ${-h.chin+20})"><image class="m0" href="h/${k}.webp" width="${h.w}" height="${h.h}"/><image class="m1" href="h/${k}_o.webp" width="${h.w}" height="${h.h}"/><g class="lid">${lids}</g><g class="puff"><circle cx="${h.cx-82}" cy="${h.chin-95}" r="38" fill="${SKIN}" ${st(7)}/><circle cx="${h.cx+82}" cy="${h.chin-95}" r="38" fill="${SKIN}" ${st(7)}/></g></g></g>${limb('aR',c.sleeve||c.top,20)}<g class="hL">${spoon}<circle r="15" fill="${SKIN}" ${st(5)}/></g><g class="hR">${spoon}<circle r="15" fill="${SKIN}" ${st(5)}/></g></g>`;
  const q=s=>e.querySelector(s),qa=s=>e.querySelectorAll(s),el={up:q('.up'),hd:q('.hd'),m0:q('.m0'),m1:q('.m1'),lid:q('.lid'),puff:q('.puff'),fL:q('.fL'),fR:q('.fR'),hL:q('.hL'),hR:q('.hR'),lL:qa('.lL'),lR:qa('.lR'),aL:qa('.aL'),aR:qa('.aR'),spL:q('.hL .sp'),spR:q('.hR .sp'),btL:q('.hL .bite'),btR:q('.hR .bite')};
  const show=(x,v)=>v?x.removeAttribute('display'):x.setAttribute('display','none');
- return{c,g:e,top:(HEADH*(c.hs||1)+195-(c.baby?78:0)),set(p){
+ return{c,g:e,top:(HEADH*(c.hs||1)*Math.min(1,(h.chin+6)/h.h)+195-(c.baby?78:0)),set(p){
   show(e,!p.hide);if(p.hide)return;
   e.setAttribute('transform',`translate(${N(p.x)} ${N(p.y)}) scale(${(p.s*p.flip*(2-p.sq)).toFixed(3)} ${(p.s*p.sq).toFixed(3)}) rotate(${N(p.lean)})`);
   const up=c.baby?78:p.sit*40;el.up.setAttribute('transform',`translate(0 ${N(up)})`);
@@ -53,7 +53,7 @@ const CAST={
  dadS:{head:'dad96',top:'#9fb9d6',leg:'#4b4a57',shoe:'#4b3a35',kind:'shirt'},momS:{head:'mom96',top:'#ef6f8f',leg:SKIN,shoe:'#fff',kind:'dress',s:.95},
  dadT:{head:'dad96',top:'#3f7fd6',leg:'#c9b083',shoe:'#fff',kind:'shirt'},momT:{head:'mom96',top:'#f28b50',leg:'#4b5a86',shoe:'#fff',kind:'knit',s:.95},
  dad:{head:'dad',top:'#7fb2e5',leg:'#4b4a57',shoe:'#4b3a35',kind:'shirt'},mom:{head:'mom',top:'#6d8b4e',leg:'#2f2c3a',shoe:'#fff',kind:'knit',s:.95},
- ym:{head:'ym',top:'#26232c',leg:'#8b93a6',shoe:'#fff',kind:'tee',s:1.04},by:{head:'by',top:'#fff',sleeve:'#fff',leg:'#4b5a86',shoe:'#e5484d',kind:'tee',s:.95},
+ ym:{head:'ym',top:'#26232c',leg:'#8b93a6',shoe:'#fff',kind:'tee',s:1.04},by:{head:'by',top:'#fff',sleeve:'#fff',leg:'#4b5a86',shoe:'#e5484d',kind:'tee',s:.95,hs:1.16},
  ym06:{head:'ym06',top:'#5fa8a0',leg:'#4b5a86',shoe:'#fff',kind:'stripe',s:.76,hs:1.14},by06:{head:'by06',top:'#e85a9b',leg:'#fff',shoe:'#e5484d',kind:'dress',s:.62,hs:1.28},
  // 나이대별: 아기(앉음) → 꼬마 → 초등(ym06, by06) → 중고등 → 지금
  by01:{head:'by01',top:'#2fa39b',leg:SKIN,shoe:SKIN,sleeve:SKIN,kind:'bib',s:.42,hs:1.95,baby:1},by03:{head:'by03',top:'#f6a5c0',leg:'#8c7bd1',shoe:'#fff',kind:'stripe',s:.52,hs:1.5},by15:{head:'by15',top:'#2f4a86',leg:'#26232c',shoe:'#fff',kind:'parka',s:.9,hs:1.04},
