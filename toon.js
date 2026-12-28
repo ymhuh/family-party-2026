@@ -352,6 +352,7 @@ class Toon{
   const last=i==this.parts.length-1,o=Math.min(seg(u,0,.45),last?1:1-seg(u,dur-.35,dur)),R=Math.hypot(v[2],v[3])/2+20,ir=this.svg.querySelector('.iris');ir.setAttribute('cx',N(v[0]+v[2]/2));ir.setAttribute('cy',N(v[1]+v[3]/2));ir.setAttribute('r',N(2000+R*ease(o)));ir.setAttribute('display',o<1?'inline':'none');
   const fl=s.flash&&T[s.flash];this.svg.querySelector('.fl').setAttribute('opacity',fl&&u>fl.b?1-seg(u,fl.b,fl.b+.6):0)}
  cues(a,b){for(const{s,T,t0}of this.parts)for(const l of s.lines){if(l.a+t0>a&&l.a+t0<=b)this.on.sound?.(l.nav?'nav':l.big?'big':'pop');if(s.flash&&T[s.flash]==l&&l.b+t0>a&&l.b+t0<=b)this.on.sound?.('snap')}}
- play(){if(this.playing)return;this.playing=true;let last=performance.now();const f=n=>{if(!this.playing)return;const d=Math.min(.1,(n-last)/1000),a=this.t;last=n;this.draw(a+d);this.cues(a,this.t);if(this.t>=this.end-.01){this.playing=false;this.on.end?.();return}this.raf=requestAnimationFrame(f)};this.raf=requestAnimationFrame(f)}
- stop(){this.playing=false;cancelAnimationFrame(this.raf);this.ro.disconnect()}}
+ play(){if(this.playing)return;this.playing=true;this.on.run?.(this.t);let last=performance.now();const f=n=>{if(!this.playing)return;let d=Math.min(.1,(n-last)/1000);const a=this.t;d=this.on.clock?.(a,d)??d;last=n;this.draw(a+d);this.cues(a,this.t);if(this.t>=this.end-.01){this.playing=false;this.on.end?.();return}this.raf=requestAnimationFrame(f)};this.raf=requestAnimationFrame(f)}
+ pause(){this.playing=false;cancelAnimationFrame(this.raf);this.on.halt?.()}
+ stop(){this.pause();this.ro.disconnect()}}
 const mctx=document.createElement('canvas').getContext('2d');function measure(s,fs){mctx.font=`${fs}px Jua,"Apple SD Gothic Neo",sans-serif`;return mctx.measureText(s).width}
