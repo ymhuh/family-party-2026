@@ -1,4 +1,4 @@
-// 넘기기, 사진 배치, 소리
+// 넘기기, 쪽 번호와 목록, 사진 배치, 소리
 const $=(s,e=document)=>e.querySelector(s),deck=$('#deck'),bar=$('#bar i');
 let at=0,step=0,toon=null,busy=0,steps=1;
 /* 소리: 말풍선 톡, 내비 삑, 사진 찰칵. 노래는 없음 */
@@ -46,20 +46,45 @@ const K={
  letter(e,o){const d=E('div','lt');o.l.forEach((x,i)=>{const p=E('p','',x);p.style.setProperty('--d',.4+i*1.1+'s');d.append(p)});if(o.sign){const p=E('p','sign',o.sign);p.style.setProperty('--d',.6+o.l.length*1.1+'s');d.append(p)}const b=E('div','box');e.append(b,d);photos(b,[[o.p]])},
  ticket(e,o){e.append(top_(o));const w=E('div','tks');[['우리 넷','가족 여행권','2027년에 같이 가요',['mom','dad','by','ym']],['엄마 아빠 둘이서','둘만의 여행권','가고 싶으실 때, 어디든 보내드릴게요',['mom','dad']]].forEach(([a,b,c,h],i)=>{const t=E('div','tk');t.style.setProperty('--d',.3+i*.9+'s');const l=E('div','l');l.append(E('p','',a),E('h3','',b),E('p','',c));const r=E('div','r');h.forEach(k=>r.append(face(k)));t.append(l,r);w.append(t)});e.append(w)},
  end(e,o){const f=E('div','frame');o.heads.forEach(k=>f.append(face(k)));e.append(top_(o),f);[...f.children].forEach((x,i)=>setTimeout(()=>talk(x,1.8),600+i*180))},
+ mv(e,o){const v=E('video');Object.assign(v,{src:o.v,poster:'mv.jpg',playsInline:true,preload:'auto',muted:mute});v.setAttribute('playsinline','');const b=vbar(v,1);let h;
+  e.poke=()=>{e.classList.add('ctl');clearTimeout(h);h=setTimeout(()=>e.classList.remove('ctl'),2600)};e.toggle=()=>{v.paused?v.play()?.catch(()=>{}):v.pause();e.poke()};
+  v.onplay=()=>e.classList.remove('stop','done');v.onpause=()=>e.classList.add('stop');v.onended=()=>e.classList.add('done');e.addEventListener('pointermove',m=>{if(m.pointerType=='mouse')e.poke()});b.addEventListener('pointerdown',e.poke);
+  e.append(v,E('b','play','▶\uFE0E'),b,E('b','next','다음 ▶'));e.classList.add('stop');e.poke();v.play()?.catch(()=>{})},
  toon(e,o){toon=new Toon(e,o.ids,{sound,end:()=>e.classList.add('done')});e.append(E('b','next','다음 ▶'))}};
-function show(i,fromHash){i=Math.max(0,Math.min(S.length-1,i));toon?.stop();toon=null;for(const r of ros)r.disconnect();ros.clear();at=i;step=0;const o=S[i],e=E('section',`s ${o.t} c${o.c||0}`);const old=[...deck.children];deck.append(e);steps=K[o.t](e,o)||1;old.forEach(x=>{x.classList.add('out');x.querySelectorAll('video').forEach(v=>v.pause());setTimeout(()=>x.remove(),350)});requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add('in')));toon?.play();bar.style.width=(i+1)/S.length*100+'%';if(!fromHash)try{history.replaceState(null,'','#s'+i)}catch{}
+function show(i,fromHash){i=Math.max(0,Math.min(S.length-1,i));toon?.stop();toon=null;for(const r of ros)r.disconnect();ros.clear();at=i;step=0;const o=S[i],e=E('section',`s ${o.t} c${o.c||0}`);const old=[...deck.children];deck.append(e);steps=K[o.t](e,o)||1;old.forEach(x=>{x.classList.add('out');x.querySelectorAll('video').forEach(v=>v.pause());setTimeout(()=>x.remove(),350)});requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add('in')));toon?.play();bar.style.width=(i+1)/S.length*100+'%';pageNo.textContent=`${i+1} / ${S.length}`;pager.setAttribute('aria-label',`목록 보기, 지금 ${i+1}쪽`);pager.classList.toggle('dim',o.t=='mv');if(!fromHash)try{history.replaceState(null,'','#'+(i+1))}catch{}
  for(const n of[1,2,3]){const q=S[i+n];if(q)[].concat(q.p||[]).flat().forEach(k=>{if(SIZE[k]&&!k.startsWith('v_'))img(k)})}}
+// 주소 끝의 #35 는 35쪽. 예전 링크 #s34 도 그대로 됨
+const fromHash=()=>{const h=location.hash.slice(1),n=h[0]=='s'?+h.slice(1):+h-1;return n>=0&&n<S.length?Math.floor(n):0};
+/* 쪽 번호와 목록 */
+const pager=$('#pager'),pageNo=$('#pager span'),list=$('#list'),cards=$('#cards'),jumpF=$('#jump');let typed='',typeT=0,held=null,built=0;
+const rest=()=>{if(toon){toon.playing=false;cancelAnimationFrame(toon.raf)}},resume=()=>{if(toon&&toon.t<toon.end-.02)toon.play()};
+const jump=()=>{clearTimeout(typeT);const n=+typed;typed='';if(n>=1&&n<=S.length&&n-1!=at)show(n-1);else pageNo.textContent=`${at+1} / ${S.length}`};
+const KIND={toon:'만화',mv:'뮤비',ask:'질문'};
+function card(o,i){const b=E('button','card c'+(o.c||0)),t=E('span','th'),k=o.t=='toon'?o.ids[0]:o.t=='mv'?'mv':typeof o.p=='string'?o.p:o.p&&[].concat(o.p[0])[0],kind=KIND[o.t]||(String(k).startsWith('v_')?'동영상':'');
+ if(k){const m=new Image;m.loading='lazy';m.alt='';m.width=360;m.height=203;m.src=`t/${k}.jpg`;t.append(m)}else(o.heads||(o.t=='ticket'?['mom','dad']:['mom','dad'])).slice(0,2).forEach(h=>t.append(face(h)));
+ if(kind)t.append(E('em','',kind));const c=E('span','tt');c.append(E('b','',i+1),E('span','',o.q||(o.t=='count'?`${o.n.toLocaleString('ko-KR')}일 동안 ${o.h}`:o.t=='part'?o.h:o.n||o.h||'편지: '+o.l.join(' '))));b.append(t,c);b.onclick=()=>{list.close();wake();if(i!=at)show(i)};return b}
+function build(){built=1;const nav=$('#parts');let g;S.forEach((o,i)=>{if(!i||o.t=='part'&&o.n){const h=E('h3','',i?`${o.n} ${o.h}`:'시작'),q=E('button','',h.textContent);g=E('div','grid');const w=E('section');w.append(h,g);cards.append(w);q.onclick=()=>h.scrollIntoView({block:'start'});nav.append(q)}const c=card(o,i);if(KIND[o.t]=='만화'||o.t=='mv')c.classList.add('film');g.append(c)});
+ const f=E('button','','만화와 뮤비만');f.setAttribute('aria-pressed','false');f.onclick=()=>{const on=list.classList.toggle('films');f.setAttribute('aria-pressed',on);cards.scrollTop=0};nav.append(f)}
+function openList(){wake();if(list.open)return;if(!built)build();rest();const v=[...deck.lastChild.querySelectorAll('video')].filter(v=>!v.paused);v.forEach(x=>x.pause());held={at,v};cards.querySelector('[aria-current]')?.removeAttribute('aria-current');const c=cards.querySelectorAll('.card')[at];c.setAttribute('aria-current','true');list.classList.toggle('films',list.classList.contains('films')&&c.classList.contains('film'));$('#parts').lastChild.setAttribute('aria-pressed',list.classList.contains('films'));jumpF.elements.n.value='';list.showModal();c.scrollIntoView({block:'center'});c.focus({preventScroll:true})}
+list.addEventListener('close',()=>{if(held?.at==at)setTimeout(()=>{if(held.at==at){resume();held.v.forEach(v=>v.isConnected&&v.play()?.catch(()=>{}))}});pager.blur()});
+pager.onclick=openList;$('#shut').onclick=()=>list.close();jumpF.elements.n.max=S.length;jumpF.onsubmit=e=>{e.preventDefault();const n=Math.round(+jumpF.elements.n.value);if(n>=1&&n<=S.length){list.close();if(n-1!=at)show(n-1)}};
 const go=d=>{const n=Date.now();if(n-busy<350)return;busy=n;wake();if(d>0&&step<steps-1){step++;deck.lastChild.classList.add('step'+step);sound('ding');return}const i=at+d;if(i>=0&&i<S.length)show(i)};
 // 아이폰 Safari는 click을 보내지 않을 때가 있어서 손가락을 떼는 순간(touchend)에 직접 넘김
-let sx=0,sy=0,downAt=0,sw=0,many=0;const tap=x=>go(at&&x<innerWidth*.25?-1:1);
+let sx=0,sy=0,downAt=0,sw=0,many=0;const tap=x=>{const e=deck.lastChild;if(e.toggle&&!e.classList.contains('done')&&x>innerWidth*.25&&x<innerWidth*.75){wake();return e.toggle()}go(at&&x<innerWidth*.25?-1:1)};
 deck.addEventListener('touchstart',e=>{if(e.touches.length>1){many=1;return}many=0;sx=e.touches[0].clientX;sy=e.touches[0].clientY;downAt=Date.now()},{passive:true});
 deck.addEventListener('touchend',e=>{if(many||e.touches.length)return;const q=e.changedTouches[0],dx=q.clientX-sx,dy=q.clientY-sy;sw=Date.now();if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))go(dx<0?1:-1);else if(Math.hypot(dx,dy)<20&&sw-downAt<900)tap(q.clientX);if(e.cancelable)e.preventDefault()},{passive:false});
 deck.addEventListener('click',e=>{if(Date.now()-sw>700)tap(e.clientX)});
-addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(1)}else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(-1)}else if(/^[fㄹ]$/i.test(e.key))(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch(()=>{});else if(/^[mㅡ]$/i.test(e.key)){mute=!mute;document.querySelectorAll('video').forEach(v=>v.muted=mute)}});
-addEventListener('hashchange',()=>{const n=+location.hash.slice(2);if(location.hash[1]=='s'&&n!=at)show(n,1)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){toon&&(toon.playing=false)}else if(toon&&toon.t<toon.end-.02)toon.play()});
+addEventListener('keydown',e=>{if(list.open||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(/^[0-9]$/.test(e.key)){typed=(typed+e.key).slice(-3);pageNo.textContent=typed+'쪽으로';clearTimeout(typeT);typeT=setTimeout(jump,1300);return}
+ if(e.key=='Enter'&&typed){e.preventDefault();return jump()}
+ if(e.target==pager&&[' ','Enter'].includes(e.key))return;
+ if(/^[lㅣ]$/i.test(e.key)){e.preventDefault();return openList()}
+ if(e.key==' '&&deck.lastChild.toggle){e.preventDefault();return deck.lastChild.toggle()}
+ if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(1)}else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(-1)}else if(/^[fㄹ]$/i.test(e.key))(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch(()=>{});else if(/^[mㅡ]$/i.test(e.key)){mute=!mute;document.querySelectorAll('video').forEach(v=>v.muted=mute)}});
+addEventListener('hashchange',()=>{const n=fromHash();if(n!=at)show(n,1)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)rest();else if(!list.open)resume()});
 const all=JSON.stringify(S)+JSON.stringify(Object.values(SC).map(s=>[s.lines,s.bg,s.front]))+'0123456789,다음 ▶눌러서시작';
 // 글꼴이 늦으면 기다리지 않고 시작하고, 도착하면 말풍선 폭을 다시 잼
 const fl=$('#font'),sheet=new Promise(r=>{if(fl.media=='all')r();else fl.addEventListener('load',()=>setTimeout(r))}),font=sheet.then(()=>document.fonts.load('40px Jua',[...new Set(all)].join(''))).catch(()=>{});
 font.then(()=>{if(toon){toon.cur=-1;toon.draw(toon.t)}});
-Promise.race([font,new Promise(r=>setTimeout(r,2500))]).then(()=>{show(location.hash[1]=='s'?+location.hash.slice(2)||0:0,1);document.body.classList.add('ready')});
+Promise.race([font,new Promise(r=>setTimeout(r,2500))]).then(()=>{show(fromHash(),1);document.body.classList.add('ready')});
